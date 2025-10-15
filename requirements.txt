@@ -1,0 +1,7 @@
+folium
+jupyter
+matplotlib
+networkx
+numpy
+pandas
+plotly

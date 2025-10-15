@@ -1,0 +1,152 @@
+---
+title: "Observable JS Examples"
+format: html
+---
+
+# Observable JS Interactive Elements
+
+Observable JS allows you to create interactive visualizations directly in your Quarto documents.
+
+## Simple Interactive Plot
+
+```{ojs}
+//| echo: true
+data = [
+  {x: 1, y: 2},
+  {x: 2, y: 5},
+  {x: 3, y: 3},
+  {x: 4, y: 8},
+  {x: 5, y: 7}
+]
+
+viewof selectedPoint = Inputs.radio(
+  data.map((d, i) => i), 
+  {label: "Select point:", format: i => `Point ${i + 1} (${data[i].x}, ${data[i].y})`, value: 0}
+)
+```
+
+```{ojs}
+//| echo: false
+selectedPointText = `Selected point: **Point ${selectedPoint + 1}** with coordinates (${data[selectedPoint].x}, ${data[selectedPoint].y})`
+```
+
+```{ojs}
+//| echo: false
+md`${selectedPointText}`
+```
+
+## Interactive Scatter Plot
+
+```{ojs}
+//| echo: true
+Plot.plot({
+  marks: [
+    Plot.dot(data, {
+      x: "x", 
+      y: "y", 
+      fill: (d, i) => i === selectedPoint ? "red" : "steelblue",
+      r: (d, i) => i === selectedPoint ? 8 : 4
+    })
+  ],
+  grid: true,
+  width: 600,
+  height: 400
+})
+```
+
+## Interactive Range Slider
+
+```{ojs}
+//| echo: true
+viewof range = Inputs.range([0, 100], {value: 50, step: 1, label: "Value:"})
+```
+
+```{ojs}
+//| echo: false
+md`Current value: **${range}**`
+```
+
+```{ojs}
+//| echo: true
+// Generate data based on slider value
+sliderData = d3.range(20).map(i => ({
+  x: i,
+  y: Math.sin(i * 0.1 * range / 10) * 50 + 50
+}))
+
+Plot.plot({
+  marks: [
+    Plot.line(sliderData, {x: "x", y: "y", stroke: "blue", strokeWidth: 2}),
+    Plot.dot(sliderData, {x: "x", y: "y", fill: "red", r: 3})
+  ],
+  grid: true,
+  width: 600,
+  height: 300,
+  y: {domain: [0, 100]}
+})
+```
+
+## Data Table with Search
+
+```{ojs}
+//| echo: true
+sampleData = [
+  {name: "Alice", age: 25, city: "New York", score: 85},
+  {name: "Bob", age: 30, city: "London", score: 78},
+  {name: "Charlie", age: 35, city: "Paris", score: 92},
+  {name: "David", age: 28, city: "Tokyo", score: 70},
+  {name: "Eve", age: 22, city: "Sydney", score: 95}
+]
+
+viewof searchTerm = Inputs.text({label: "Search names:", placeholder: "Enter name..."})
+
+filteredData = sampleData.filter(d => 
+  d.name.toLowerCase().includes(searchTerm.toLowerCase())
+)
+```
+
+```{ojs}
+//| echo: true
+Inputs.table(filteredData, {
+  columns: ["name", "age", "city", "score"],
+  header: {
+    name: "Name",
+    age: "Age", 
+    city: "City",
+    score: "Score"
+  }
+})
+```
+
+## Color Picker Visualization
+
+```{ojs}
+//| echo: true
+viewof color = Inputs.color({label: "Choose color:", value: "#ff6b6b"})
+
+circles = d3.range(10).map(i => ({
+  cx: 50 + i * 50,
+  cy: 150,
+  r: 20 + Math.random() * 15
+}))
+```
+
+```{ojs}
+//| echo: true
+svg = {
+  const svg = d3.create("svg")
+    .attr("width", 600)
+    .attr("height", 300);
+    
+  svg.selectAll("circle")
+    .data(circles)
+    .join("circle")
+    .attr("cx", d => d.cx)
+    .attr("cy", d => d.cy)
+    .attr("r", d => d.r)
+    .attr("fill", color)
+    .attr("opacity", 0.7);
+    
+  return svg.node();
+}
+```

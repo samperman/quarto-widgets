@@ -1,0 +1,472 @@
+---
+title: "Jupyter Widgets Examples"
+format: 
+  html:
+    code-fold: false
+jupyter: python3
+---
+
+# Python Interactive Elements
+
+Python-based interactive visualizations using Plotly, Folium (leaflet), and other libraries.
+
+## Setup
+
+First, let's import the necessary libraries:
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+import plotly.express as px
+import pandas as pd
+import folium
+from folium import plugins
+from ipywidgets import interact, interactive, fixed, interact_manual
+import ipywidgets as widgets
+```
+
+## Interactive Map with Folium (Python Leaflet)
+
+```{python}
+#| echo: true
+# Create sample location data
+locations_data = {
+    'cities': ['New York', 'London', 'Tokyo', 'Sydney', 'Paris', 'São Paulo', 'Mumbai'],
+    'lat': [40.7128, 51.5074, 35.6762, -33.8688, 48.8566, -23.5505, 19.0760],
+    'lng': [-74.0060, -0.1278, 139.6503, 151.2093, 2.3522, -46.6333, 72.8777],
+    'population': [8.4, 9.0, 13.9, 5.3, 2.1, 12.3, 20.4],
+    'country': ['USA', 'UK', 'Japan', 'Australia', 'France', 'Brazil', 'India']
+}
+
+# Create base map
+m = folium.Map(location=[20, 0], zoom_start=2, tiles='OpenStreetMap')
+
+# Add markers for each city
+for i in range(len(locations_data['cities'])):
+    folium.CircleMarker(
+        location=[locations_data['lat'][i], locations_data['lng'][i]],
+        radius=locations_data['population'][i],
+        popup=f"<b>{locations_data['cities'][i]}</b><br>"
+              f"Country: {locations_data['country'][i]}<br>"
+              f"Population: {locations_data['population'][i]} million",
+        color='red',
+        fill=True,
+        fillColor='red',
+        fillOpacity=0.6
+    ).add_to(m)
+
+# Add a heat map layer
+heat_data = [[locations_data['lat'][i], locations_data['lng'][i], locations_data['population'][i]] 
+             for i in range(len(locations_data['cities']))]
+
+plugins.HeatMap(heat_data).add_to(m)
+
+# Display the map
+m
+```
+
+## Interactive Choropleth Map
+
+```{python}
+#| echo: true
+# Create sample country data
+country_data = pd.DataFrame({
+    'country': ['United States', 'China', 'Japan', 'Germany', 'India', 'United Kingdom', 'France', 'Brazil'],
+    'iso_alpha': ['USA', 'CHN', 'JPN', 'DEU', 'IND', 'GBR', 'FRA', 'BRA'],
+    'gdp': [21.43, 14.34, 5.08, 3.85, 2.87, 2.83, 2.72, 1.61],  # GDP in trillions
+    'population': [331, 1439, 126, 83, 1380, 67, 65, 213]  # Population in millions
+})
+
+# Create choropleth map using plotly
+fig = px.choropleth(
+    country_data,
+    locations='iso_alpha',
+    color='gdp',
+    hover_name='country',
+    hover_data={'population': True, 'gdp': ':.2f'},
+    color_continuous_scale='Viridis',
+    title='World GDP by Country (Trillions USD)'
+)
+
+fig.update_layout(
+    geo=dict(showframe=False, showcoastlines=True),
+    width=900,
+    height=500
+)
+
+fig.show()
+```
+
+## Advanced Plotly Dashboard with Subplots
+
+```{python}
+#| echo: true
+from plotly.subplots import make_subplots
+
+# Generate comprehensive sample data
+np.random.seed(42)
+dates = pd.date_range('2023-01-01', periods=365, freq='D')
+dashboard_data = pd.DataFrame({
+    'date': dates,
+    'sales': 1000 + np.cumsum(np.random.randn(365) * 50),
+    'profit': 200 + np.cumsum(np.random.randn(365) * 20),
+    'customers': 500 + np.cumsum(np.random.randn(365) * 10),
+    'marketing_spend': 100 + np.random.randn(365) * 30,
+    'conversion_rate': 0.05 + np.random.randn(365) * 0.01
+})
+
+# Create subplot dashboard
+fig = make_subplots(
+    rows=2, cols=2,
+    subplot_titles=('Sales Over Time', 'Profit vs Marketing Spend', 
+                   'Customer Growth', 'Conversion Rate Distribution'),
+    specs=[[{"secondary_y": True}, {"type": "scatter"}],
+           [{"type": "scatter"}, {"type": "histogram"}]]
+)
+
+# Sales and profit over time (with secondary y-axis)
+fig.add_trace(
+    go.Scatter(x=dashboard_data['date'], y=dashboard_data['sales'], 
+               name='Sales', line=dict(color='blue')),
+    row=1, col=1, secondary_y=False
+)
+fig.add_trace(
+    go.Scatter(x=dashboard_data['date'], y=dashboard_data['profit'], 
+               name='Profit', line=dict(color='green')),
+    row=1, col=1, secondary_y=True
+)
+
+# Profit vs Marketing Spend scatter
+fig.add_trace(
+    go.Scatter(x=dashboard_data['marketing_spend'], y=dashboard_data['profit'],
+               mode='markers', name='Profit vs Marketing',
+               marker=dict(color='red', size=6)),
+    row=1, col=2
+)
+
+# Customer growth over time
+fig.add_trace(
+    go.Scatter(x=dashboard_data['date'], y=dashboard_data['customers'],
+               name='Customers', line=dict(color='purple')),
+    row=2, col=1
+)
+
+# Conversion rate histogram
+fig.add_trace(
+    go.Histogram(x=dashboard_data['conversion_rate'], name='Conversion Rate',
+                 marker=dict(color='orange')),
+    row=2, col=2
+)
+
+# Update layout
+fig.update_layout(
+    title_text="Business Analytics Dashboard",
+    showlegend=True,
+    height=600,
+    width=1000
+)
+
+# Update y-axis labels
+fig.update_yaxes(title_text="Sales ($)", row=1, col=1, secondary_y=False)
+fig.update_yaxes(title_text="Profit ($)", row=1, col=1, secondary_y=True)
+fig.update_xaxes(title_text="Marketing Spend ($)", row=1, col=2)
+fig.update_yaxes(title_text="Profit ($)", row=1, col=2)
+fig.update_xaxes(title_text="Date", row=2, col=1)
+fig.update_yaxes(title_text="Customers", row=2, col=1)
+fig.update_xaxes(title_text="Conversion Rate", row=2, col=2)
+fig.update_yaxes(title_text="Frequency", row=2, col=2)
+
+fig.show()
+```
+
+## Interactive 3D Scatter Plot with Animation
+
+```{python}
+#| echo: true
+# Create 3D animated data
+np.random.seed(123)
+n_frames = 15
+n_points = 100
+
+animation_3d_data = []
+for frame in range(n_frames):
+    df_frame = pd.DataFrame({
+        'x': np.random.randn(n_points) + np.sin(frame * 0.2) * 2,
+        'y': np.random.randn(n_points) + np.cos(frame * 0.2) * 2,
+        'z': np.random.randn(n_points) + frame * 0.1,
+        'size': np.random.randint(5, 25, n_points),
+        'color': np.random.choice(['red', 'blue', 'green', 'purple'], n_points),
+        'frame': frame
+    })
+    animation_3d_data.append(df_frame)
+
+animation_3d_df = pd.concat(animation_3d_data, ignore_index=True)
+
+# Create 3D animated scatter plot
+fig = px.scatter_3d(
+    animation_3d_df, 
+    x='x', y='y', z='z',
+    color='color', 
+    size='size',
+    animation_frame='frame',
+    title='3D Animated Scatter Plot',
+    range_x=[-5, 5], 
+    range_y=[-5, 5], 
+    range_z=[-2, 4]
+)
+
+fig.update_layout(
+    scene=dict(
+        xaxis_title='X Coordinate',
+        yaxis_title='Y Coordinate', 
+        zaxis_title='Z Coordinate'
+    ),
+    width=800,
+    height=600
+)
+
+fig.show()
+```
+
+## Interactive Network Graph
+
+```{python}
+#| echo: true
+import networkx as nx
+
+# Create sample network data
+G = nx.karate_club_graph()
+pos = nx.spring_layout(G, seed=42)
+
+# Extract node and edge information
+node_x = [pos[node][0] for node in G.nodes()]
+node_y = [pos[node][1] for node in G.nodes()]
+node_text = [f'Node {node}<br>Connections: {len(list(G.neighbors(node)))}' for node in G.nodes()]
+
+edge_x = []
+edge_y = []
+for edge in G.edges():
+    x0, y0 = pos[edge[0]]
+    x1, y1 = pos[edge[1]]
+    edge_x.extend([x0, x1, None])
+    edge_y.extend([y0, y1, None])
+
+# Create network plot
+fig = go.Figure()
+
+# Add edges
+fig.add_trace(go.Scatter(
+    x=edge_x, y=edge_y,
+    line=dict(width=0.5, color='#888'),
+    hoverinfo='none',
+    mode='lines',
+    name='Connections'
+))
+
+# Add nodes
+fig.add_trace(go.Scatter(
+    x=node_x, y=node_y,
+    mode='markers',
+    hoverinfo='text',
+    text=node_text,
+    marker=dict(
+        showscale=True,
+        colorscale='Viridis',
+        color=[len(list(G.neighbors(node))) for node in G.nodes()],
+        size=15,
+        colorbar=dict(
+            thickness=15,
+            len=0.5,
+            x=1.02,
+            title="Node Connections"
+        ),
+        line=dict(width=2)
+    ),
+    name='Nodes'
+))
+
+fig.update_layout(
+    title='Interactive Network Graph (Karate Club)',
+    title_font_size=16,  # Changed from titlefont_size=16
+    showlegend=False,
+    hovermode='closest',
+    margin=dict(b=20,l=5,r=5,t=40),
+    annotations=[ dict(
+        text="Hover over nodes to see connections",
+        showarrow=False,
+        xref="paper", yref="paper",
+        x=0.005, y=-0.002,
+        xanchor='left', yanchor='bottom',
+        font=dict(color='#888', size=12)
+    )],
+    xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
+    yaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
+    width=700,
+    height=500
+)
+
+fig.show()
+```
+
+---
+
+# Original Jupyter Widgets Examples
+
+**Note:** The examples below use `ipywidgets.interact()` which require a live Python kernel. They will not work on static websites but demonstrate the widget functionality during development.
+
+## Interactive Matplotlib Plot
+
+```{python}
+#| echo: true
+def plot_sine_wave(frequency=1.0, amplitude=1.0, phase=0.0):
+    x = np.linspace(0, 4*np.pi, 1000)
+    y = amplitude * np.sin(frequency * x + phase)
+    
+    plt.figure(figsize=(10, 6))
+    plt.plot(x, y, 'b-', linewidth=2)
+    plt.title(f'Sine Wave: A={amplitude}, f={frequency}, φ={phase}')
+    plt.xlabel('x')
+    plt.ylabel('y')
+    plt.grid(True, alpha=0.3)
+    plt.ylim(-3, 3)
+    plt.show()
+
+# Create interactive widget
+interact(plot_sine_wave, 
+         frequency=(0.1, 3.0, 0.1),
+         amplitude=(0.1, 3.0, 0.1), 
+         phase=(0, 2*np.pi, 0.1))
+```
+
+## Interactive Data Filtering
+
+```{python}
+#| echo: true
+# Create sample dataset
+np.random.seed(42)
+df = pd.DataFrame({
+    'x': np.random.randn(200),
+    'y': np.random.randn(200),
+    'category': np.random.choice(['A', 'B', 'C'], 200),
+    'size': np.random.randint(10, 100, 200)
+})
+
+def create_scatter_plot(category='All', min_size=10, max_size=100):
+    filtered_df = df.copy()
+    
+    # Filter by category
+    if category != 'All':
+        filtered_df = filtered_df[filtered_df['category'] == category]
+    
+    # Filter by size
+    filtered_df = filtered_df[
+        (filtered_df['size'] >= min_size) & 
+        (filtered_df['size'] <= max_size)
+    ]
+    
+    # Create plotly scatter plot
+    fig = px.scatter(filtered_df, x='x', y='y', 
+                     color='category', size='size',
+                     title=f'Interactive Scatter Plot (n={len(filtered_df)})')
+    fig.show()
+
+# Create interactive controls
+interact(create_scatter_plot,
+         category=['All', 'A', 'B', 'C'],
+         min_size=widgets.IntSlider(min=10, max=90, step=10, value=10),
+         max_size=widgets.IntSlider(min=20, max=100, step=10, value=100))
+```
+
+## Interactive 3D Surface Plot
+
+```{python}
+#| echo: true
+def plot_3d_surface(func_type='sine', resolution=50):
+    # Create meshgrid
+    x = np.linspace(-3, 3, resolution)
+    y = np.linspace(-3, 3, resolution)
+    X, Y = np.meshgrid(x, y)
+    
+    # Calculate Z based on function type
+    if func_type == 'sine':
+        Z = np.sin(np.sqrt(X**2 + Y**2))
+    elif func_type == 'cosine':
+        Z = np.cos(np.sqrt(X**2 + Y**2))
+    elif func_type == 'gaussian':
+        Z = np.exp(-(X**2 + Y**2))
+    else:  # saddle
+        Z = X**2 - Y**2
+    
+    # Create 3D surface plot
+    fig = go.Figure(data=[go.Surface(z=Z, x=X, y=Y)])
+    fig.update_layout(
+        title=f'3D {func_type.title()} Surface',
+        scene=dict(
+            xaxis_title='X',
+            yaxis_title='Y',
+            zaxis_title='Z'
+        ),
+        width=700,
+        height=500
+    )
+    fig.show()
+
+# Interactive controls
+interact(plot_3d_surface,
+         func_type=['sine', 'cosine', 'gaussian', 'saddle'],
+         resolution=widgets.IntSlider(min=20, max=100, step=10, value=50))
+```
+
+## Data Analysis Dashboard
+
+```{python}
+#| echo: true
+# Generate sample time series data
+dates = pd.date_range('2023-01-01', periods=365, freq='D')
+np.random.seed(123)
+ts_data = pd.DataFrame({
+    'date': dates,
+    'sales': 100 + np.cumsum(np.random.randn(365) * 2),
+    'marketing': 50 + np.random.randn(365) * 10,
+    'temperature': 20 + 15 * np.sin(2 * np.pi * np.arange(365) / 365) + np.random.randn(365) * 3
+})
+
+def analyze_timeseries(metric='sales', window_size=7, show_trend=True):
+    fig = go.Figure()
+    
+    # Add main line
+    fig.add_trace(go.Scatter(
+        x=ts_data['date'], 
+        y=ts_data[metric],
+        mode='lines',
+        name=metric.title(),
+        line=dict(color='blue')
+    ))
+    
+    # Add moving average if requested
+    if show_trend:
+        rolling_mean = ts_data[metric].rolling(window=window_size).mean()
+        fig.add_trace(go.Scatter(
+            x=ts_data['date'],
+            y=rolling_mean,
+            mode='lines',
+            name=f'{window_size}-day Moving Average',
+            line=dict(color='red', width=3)
+        ))
+    
+    fig.update_layout(
+        title=f'{metric.title()} Over Time',
+        xaxis_title='Date',
+        yaxis_title=metric.title(),
+        width=800,
+        height=400
+    )
+    fig.show()
+
+# Interactive dashboard
+interact(analyze_timeseries,
+         metric=['sales', 'marketing', 'temperature'],
+         window_size=widgets.IntSlider(min=3, max=30, step=1, value=7),
+         show_trend=widgets.Checkbox(value=True, description='Show Trend'))
+```

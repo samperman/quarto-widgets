@@ -1,0 +1,49 @@
+---
+title: "About This Demo"
+---
+
+# About Interactive Quarto Elements
+
+This demonstration website showcases the three main types of interactive elements you can embed in Quarto documents:
+
+## Observable JS
+- **What it is**: A reactive JavaScript framework perfect for data visualization
+- **Best for**: Interactive charts, data exploration, client-side interactivity
+- **Requirements**: None - works out of the box with Quarto
+- **Performance**: Runs entirely in the browser
+
+## Jupyter Widgets
+- **What it is**: Python-based interactive widgets using ipywidgets
+- **Best for**: Scientific computing, machine learning demos, Python-centric workflows
+- **Requirements**: Python environment with jupyter and widget libraries
+- **Performance**: Can handle complex computations server-side
+
+## HTML Widgets
+- **What it is**: R-based interactive visualizations
+- **Best for**: Statistical analysis, geospatial data, R-centric workflows  
+- **Requirements**: R environment with htmlwidgets packages
+- **Performance**: Great for statistical visualizations and data tables
+
+## Installation Requirements
+
+### For Jupyter Widgets (Python):
+```bash
+pip install jupyter ipywidgets matplotlib plotly pandas numpy
+```
+
+### For HTML Widgets (R):
+```r
+install.packages(c("leaflet", "DT", "plotly", "dygraphs", 
+                   "crosstalk", "htmlwidgets", "dplyr", "ggplot2"))
+```
+
+## Tips for Development
+
+1. **Observable JS** works immediately - no additional setup needed
+2. **Jupyter Widgets** require a Python kernel - make sure your Quarto document specifies `jupyter: python3`
+3. **HTML Widgets** work with the default R kernel in Quarto
+4. All three can be combined in the same website for maximum interactivity
+
+## Source Code
+
+All source code for these examples is visible in the rendered pages. You can copy and modify any examples for your own projects.

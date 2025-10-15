@@ -1,0 +1,34 @@
+---
+title: "Interactive Quarto Elements Demo"
+---
+
+# Welcome to Interactive Quarto
+
+This website demonstrates various interactive elements you can use in Quarto documents:
+
+## Interactive Technologies Covered
+
+### [Observable JS](observables.qmd)
+- Data visualization with D3.js
+- Interactive plots and charts
+- Real-time data manipulation
+
+### [Jupyter Widgets](jupyter-widgets.qmd)
+- Python-based interactive widgets
+- Sliders, dropdowns, and controls
+- Interactive plotting with matplotlib/plotly
+
+### [HTML Widgets](html-widgets.qmd)
+- R-based interactive visualizations
+- Leaflet maps, DT tables, plotly charts
+- Crosstalk for linked interactions
+
+## Getting Started
+
+Click on any of the navigation links above to explore different types of interactive elements. Each page contains working examples with source code.
+
+## Requirements
+
+- **Observable JS**: Works out of the box with Quarto
+- **Jupyter Widgets**: Requires Python with jupyter and widget libraries
+- **HTML Widgets**: Requires R with htmlwidgets packages

@@ -1,0 +1,209 @@
+---
+title: "HTML Widgets Examples"
+format: html
+---
+
+# HTML Widgets Interactive Elements
+
+HTML widgets provide rich interactive visualizations for R in Quarto documents.
+
+## Setup
+
+```{r}
+#| message: false
+#| warning: false
+library(leaflet)
+library(DT)
+library(plotly)
+library(dygraphs)
+library(crosstalk)
+library(htmlwidgets)
+library(dplyr)
+library(ggplot2)
+```
+
+## Interactive Map with Leaflet
+
+```{r}
+#| echo: true
+# Create sample location data
+locations <- data.frame(
+  name = c("New York", "London", "Tokyo", "Sydney", "Paris"),
+  lat = c(40.7128, 51.5074, 35.6762, -33.8688, 48.8566),
+  lng = c(-74.0060, -0.1278, 139.6503, 151.2093, 2.3522),
+  population = c(8.4, 9.0, 13.9, 5.3, 2.1)
+)
+
+# Create interactive map
+leaflet(locations) %>%
+  addTiles() %>%
+  addCircleMarkers(
+    ~lng, ~lat,
+    popup = ~paste("<b>", name, "</b><br>Population:", population, "million"),
+    radius = ~sqrt(population) * 3,
+    color = "red",
+    fillOpacity = 0.7
+  ) %>%
+  setView(lng = 0, lat = 20, zoom = 2)
+```
+
+## Interactive Data Table
+
+```{r}
+#| echo: true
+# Create sample dataset
+set.seed(123)
+sample_data <- data.frame(
+  ID = 1:100,
+  Name = paste("Person", 1:100),
+  Age = sample(18:65, 100, replace = TRUE),
+  Department = sample(c("Sales", "Marketing", "IT", "HR", "Finance"), 100, replace = TRUE),
+  Salary = round(runif(100, 30000, 120000), 0),
+  Performance = sample(c("Excellent", "Good", "Average", "Poor"), 100, replace = TRUE, prob = c(0.2, 0.4, 0.3, 0.1))
+)
+
+# Create interactive table with search, filtering, and pagination
+DT::datatable(
+  sample_data,
+  options = list(
+    pageLength = 10,
+    searchHighlight = TRUE,
+    dom = 'Bfrtip',
+    buttons = c('copy', 'csv', 'excel', 'pdf', 'print')
+  ),
+  filter = 'top',
+  extensions = 'Buttons',
+  caption = "Interactive Employee Data Table"
+) %>%
+  formatCurrency('Salary', currency = "$", interval = 3, mark = ",") %>%
+  formatStyle(
+    'Performance',
+    backgroundColor = styleEqual(
+      c('Excellent', 'Good', 'Average', 'Poor'),
+      c('#d4edda', '#fff3cd', '#f8d7da', '#f5c6cb')
+    )
+  )
+```
+
+## Interactive Plotly Charts
+
+```{r}
+#| echo: true
+# Create sample time series data
+dates <- seq(as.Date("2023-01-01"), as.Date("2023-12-31"), by = "day")
+ts_data <- data.frame(
+  date = dates,
+  sales = 1000 + cumsum(rnorm(length(dates), mean = 5, sd = 50)),
+  marketing = 500 + rnorm(length(dates), mean = 0, sd = 100),
+  profit = NA
+)
+ts_data$profit <- ts_data$sales * 0.3 - ts_data$marketing
+
+# Create interactive plotly chart
+p1 <- plot_ly(ts_data, x = ~date) %>%
+  add_lines(y = ~sales, name = "Sales", line = list(color = "blue")) %>%
+  add_lines(y = ~marketing, name = "Marketing", line = list(color = "red")) %>%
+  add_lines(y = ~profit, name = "Profit", line = list(color = "green")) %>%
+  layout(
+    title = "Business Metrics Over Time",
+    xaxis = list(title = "Date"),
+    yaxis = list(title = "Amount ($)"),
+    hovermode = 'x unified'
+  )
+
+p1
+```
+
+## Interactive Scatter Plot with Brushing
+
+```{r}
+#| echo: true
+# Create scatter plot data
+scatter_data <- data.frame(
+  x = rnorm(200),
+  y = rnorm(200),
+  category = sample(c("A", "B", "C"), 200, replace = TRUE),
+  size = runif(200, 5, 25)
+)
+
+# Create interactive scatter plot
+p2 <- plot_ly(
+  scatter_data, 
+  x = ~x, 
+  y = ~y, 
+  color = ~category,
+  size = ~size,
+  type = 'scatter',
+  mode = 'markers',
+  hovertemplate = paste(
+    "<b>Category:</b> %{color}<br>",
+    "<b>X:</b> %{x:.2f}<br>",
+    "<b>Y:</b> %{y:.2f}<br>",
+    "<b>Size:</b> %{marker.size:.1f}<br>",
+    "<extra></extra>"
+  )
+) %>%
+  layout(
+    title = "Interactive Scatter Plot with Hover Info",
+    xaxis = list(title = "X Value"),
+    yaxis = list(title = "Y Value")
+  )
+
+p2
+```
+
+## Time Series with Dygraphs
+
+```{r}
+#| echo: true
+# Create time series object
+library(xts)
+ts_xts <- xts(ts_data[, c("sales", "marketing", "profit")], order.by = ts_data$date)
+
+# Create interactive dygraph
+dygraph(ts_xts, main = "Interactive Time Series with Zoom") %>%
+  dyOptions(stackedGraph = FALSE, fillGraph = FALSE) %>%
+  dyRangeSelector(height = 20) %>%
+  dyHighlight(highlightCircleSize = 5, 
+              highlightSeriesBackgroundAlpha = 0.2,
+              hideOnMouseOut = FALSE) %>%
+  dyAxis("y", label = "Amount ($)") %>%
+  dyLegend(show = "always", hideOnMouseOut = FALSE)
+```
+
+## Crosstalk: Linked Visualizations
+
+```{r}
+#| echo: true
+# Create shared data for crosstalk
+shared_data <- SharedData$new(sample_data)
+
+# Create linked filter controls
+filter_select("dept", "Department:", shared_data, ~Department)
+filter_slider("age", "Age:", shared_data, ~Age, width = "100%")
+filter_checkbox("perf", "Performance:", shared_data, ~Performance)
+```
+
+```{r}
+#| echo: true
+# Linked scatter plot
+p3 <- shared_data %>%
+  plot_ly(x = ~Age, y = ~Salary, color = ~Department, 
+          text = ~paste("Name:", Name, "<br>Performance:", Performance),
+          hovertemplate = "%{text}<br>Age: %{x}<br>Salary: $%{y:,.0f}<extra></extra>") %>%
+  add_markers() %>%
+  layout(title = "Salary vs Age (Linked with filters above)")
+
+p3
+```
+
+```{r}
+#| echo: true
+# Linked data table
+DT::datatable(
+  shared_data,
+  options = list(pageLength = 5, scrollX = TRUE),
+  caption = "Data Table (Linked with filters and plot above)"
+) %>%
+  formatCurrency('Salary', currency = "$", interval = 3, mark = ",")
+```

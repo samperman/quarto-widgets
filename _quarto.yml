@@ -1,0 +1,26 @@
+engine: knitr
+
+project:
+  type: website
+
+website:
+  title: "Interactive Quarto Elements Demo"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: observables.qmd
+        text: Observable JS
+      - href: jupyter-widgets.qmd
+        text: Jupyter Widgets
+      - href: html-widgets.qmd
+        text: HTML Widgets
+      - about.qmd
+
+format:
+  html:
+    theme:
+      - cosmo
+      - brand
+    css: styles.css
+    toc: true
