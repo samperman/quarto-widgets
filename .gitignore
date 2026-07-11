@@ -1,0 +1,7 @@
+/.quarto/
+**/*.quarto_ipynb
+.Rhistory
+.Rprofile
+renv.lock
+renv
+_site
